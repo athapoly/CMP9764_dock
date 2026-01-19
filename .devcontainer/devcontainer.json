@@ -1,58 +1,59 @@
 // For format details, see https://aka.ms/devcontainer.json. For config options, see the
 // README at: https://github.com/devcontainers/templates/tree/main/src/ubuntu
 {
-  "name": "lcas-ros2-cmp9764",
-  "build": {
-    // Uncomment block for local devcontainer building
-    "context": "..",
-    "dockerfile": "Dockerfile"
-  },
-  //"image": "lcas.lincoln.ac.uk/lcas/devcontainer/ros_cmp9764:humble",
-  // Features to add to the dev container. More info: https://containers.dev/features.
-  "features": {
-    "ghcr.io/devcontainers/features/desktop-lite:1": {}
-  },
+	"name": "CMP 9764 Humble Robotics Teaching Devcontainer",
+	// Use the below image to not build locally (pushed by GitHub Action)
+	// disable the "build" section below in this case
+	//"image": "lcas.lincoln.ac.uk/devcontainer/lcas/cmp9767",
+	"build": {
+		"dockerfile": "./Dockerfile",
+		"args": {
+			"BASE_IMAGE": "moveit/moveit2:humble-humble-tutorial-source"
+		},
+		"context": ".."
+	},
 
-  // Use 'forwardPorts' to make a list of ports inside the container available locally.
-  // "forwardPorts": [],
-  "forwardPorts": [6080, 5901],
-  "portsAttributes": {
-    "6080": {
-      "label": "novnc"
-    },
-    "5901": {
-      "label": "vnc"
-    }
-  },
-  // Use 'postCreateCommand' to run commands after the container is created.
-  // "postCreateCommand": "bash .devcontainer/run.sh",
-  "containerUser": "lcas",
-  // "workspaceFolder": "/home/lcas/ws",
-  // Configure tool-specific properties.
-  // "customizations": {},
-  "runArgs": ["--security-opt", "seccomp=unconfined", "--cap-add=NET_ADMIN"],
+	// forward the virtual desktop port
+	"forwardPorts": [5801],
+	"portsAttributes": {
+		"5801": {
+			"label": "desktop",
+			"onAutoForward": "openBrowser"
+		}
+	},
 
-  "containerEnv": {
-    "LIBGL_ALWAYS_SOFTWARE": "1" // Needed for software rendering of opengl
-  },
 
-  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "dotjoshjohnson.xml",
-        "zachflower.uncrustify",
-        "ms-python.python",
-        "ms-vscode.cpptools",
-        "redhat.vscode-yaml",
-        "smilerobotics.urdf",
-        "streetsidesoftware.code-spell-checker",
-        "twxs.cmake",
-        "king2021.vnc-extension",
-        "deitry.colcon-helper",
-        "yzhang.markdown-all-in-one",
-        "ms-azuretools.vscode-docker"
-      ]
-    }
-  }
+	// Use 'postCreateCommand' to run commands after the container is created.
+	// Here we run `colcon build` to build the workspace initially, (to speed up later builds), and we keep going if it fails for some packages to get as much compiled as possible
+	"postStartCommand": "/usr/local/bin/start-novnc.sh",
+
+	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+	"remoteUser": "lcas",
+	"updateRemoteUserUID": true, // ensure internal user has the same UID as the host user and update file permissions
+	"customizations": {
+		"vscode": {
+        "settings": {
+            "terminal.integrated.profiles.linux": {
+                "bash": {
+                    "path": "bash",
+                    "args": ["--login"] 
+                }
+            }
+        },
+			"extensions": [
+				"ms-python.python",
+				"GitHub.vscode-pull-request-github",
+				"ms-vscode.cpptools",
+				"JaehyunShim.vscode-ros2",
+				"nonanonno.vscode-ros2",
+				"deitry.colcon-helper",
+				"github.vscode-github-actions"
+			]
+		}
+	},
+	"hostRequirements": {
+		"gpu": "optional",
+		"cpus": 2,
+		"memory": "6gb"
+	}
 }

@@ -6,30 +6,28 @@ add_source_bashrc () {
     fi 
 }
 
+source /opt/ros/humble/setup.bash
+
+
+if [ -f "/root/ws_moveit/install/setup.bash" ]; then
+    source /root/ws_moveit/install/setup.bash
+    add_source_bashrc "/root/ws_moveit/install/setup.bash"
+fi
+
 set -e
-
-export WORKSPACE="`pwd`"
-sudo chown -R lcas /home/lcas/ws || true
-sudo chown -R lcas /workspaces || true
-
-source /opt/ros/lcas/install/setup.bash
-sudo apt update
-rosdep --rosdistro=humble update 
-
-
-# sudo rm -rf /opt/ros/lcas
-# sudo mkdir -p /opt/ros/lcas/src
-# sudo chown -R lcas /opt/ros/lcas
-# cd /opt/ros/lcas/src
-# vcs import < $WORKSPACE/.devcontainer/lcas.repos
-# rosdep install --from-paths . -i -y
-# cd /opt/ros/lcas
-# colcon build
-
-
+mkdir -p /home/lcas/ws/src
 cd /home/lcas/ws
-colcon build 
-add_source_bashrc "/opt/ros/lcas/install/setup.bash"
-add_source_bashrc "/home/lcas/ws/install/setup.bash"
-source /home/lcas/ws/install/setup.bash
+colcon build --symlink-install
 
+LCAS_BASHRC="/home/lcas/.bashrc"
+
+add_source_lcas () {
+    if ! grep -q "source $1" "$LCAS_BASHRC"; then 
+        echo "source $1" >> "$LCAS_BASHRC"
+    fi 
+}
+
+# Ensure the ROS core and MoveIt are in the lcas bashrc
+add_source_lcas "/opt/ros/humble/setup.bash"
+add_source_lcas "/root/ws_moveit/install/setup.bash"
+add_source_lcas "/home/lcas/ws/install/setup.bash"
