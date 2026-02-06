@@ -2,7 +2,7 @@ name: Publish Release Docker Image
 
 on:
   release:
-    types: [published] # Triggers only when a release is actually published
+    types: [published, released] # Triggers only when a release is actually published
 
 env:
   REGISTRY: ghcr.io
