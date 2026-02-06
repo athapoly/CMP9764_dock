@@ -59,6 +59,8 @@ RUN sudo apt-get update && sudo apt-get install -y \
     python3-colcon-mixin \
     ros-humble-ament-cmake-python \
     ros-humble-ros2-controllers \
+    ros-humble-urdf-sim-tutorial \
+    ros-humble-ros-gz \
     ros-humble-pinocchio
 
 RUN bash -c 'rosdep update -y'
